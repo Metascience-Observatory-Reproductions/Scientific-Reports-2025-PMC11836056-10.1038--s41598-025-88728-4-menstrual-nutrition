@@ -32,22 +32,38 @@ The recipe below regenerates Sheet1. It is written in Python because the paper s
 
 ```python
 import numpy as np
-np.random.seed(42)
+
+np.random.seed(42)   # seeded once; the columns below draw from the stream in sheet order
 n = 1000
-sym   = np.random.choice(["PMS", "Menstruation", "Ovulation"], n)    # Menstruation symptoms type
-age   = np.random.randint(18, 45, n)                                 # 18..44
-bmi   = np.random.uniform(18.5, 35, n)                               # printed to 1 decimal
-stress = np.random.choice(["Low", "Moderate", "High"], n)
-day   = np.random.randint(1, 29, n)                                  # Cycle Day 1..28
-phase = np.random.choice(["Follicular", "Ovulatory", "Luteal", "Menstrual"], n)
-# Fatigue (Low/Moderate/High), Cramps, Mood Swings (None/Low/Moderate/High), Bloating,
-# Headaches, Acne (None/Mild/Moderate/Severe), Breast Tenderness (Yes/No): np.random.choice(...)
-ca, fe  = np.random.randint(800, 1300, n), np.random.randint(10, 25, n)
-vd, mg  = np.random.randint(400, 800, n), np.random.randint(250, 400, n)
-# four (Category) columns: np.random.choice(["Deficient", "Sufficient"], n), in the order Ca, Fe, Vit D, Mg
+
+data = {}
+data["Menstruation symptoms type"] = np.random.choice(["PMS", "Menstruation", "Ovulation"], n)
+data["Age"] = np.random.randint(18, 45, n)                    # 18 to 44
+data["BMI"] = np.random.uniform(18.5, 35, n).round(1)         # printed to 1 decimal
+data["Stress Level"] = np.random.choice(["Low", "Moderate", "High"], n)
+data["Cycle Day"] = np.random.randint(1, 29, n)               # 1 to 28
+data["Cycle Phase"] = np.random.choice(["Follicular", "Ovulatory", "Luteal", "Menstrual"], n)
+data["Fatigue"] = np.random.choice(["Low", "Moderate", "High"], n)
+data["Cramps"] = np.random.choice(["None", "Mild", "Moderate", "Severe"], n)
+data["Mood Swings"] = np.random.choice(["None", "Low", "Moderate", "High"], n)
+data["Bloating"] = np.random.choice(["None", "Mild", "Moderate", "Severe"], n)
+data["Headaches"] = np.random.choice(["None", "Mild", "Moderate", "Severe"], n)
+data["Acne"] = np.random.choice(["None", "Mild", "Moderate", "Severe"], n)
+data["Breast Tenderness"] = np.random.choice(["Yes", "No"], n)
+data["Calcium (mg/day)"] = np.random.randint(800, 1300, n)    # 800 to 1299
+data["Iron (mg/day)"] = np.random.randint(10, 25, n)          # 10 to 24
+data["Vitamin D (IU/day)"] = np.random.randint(400, 800, n)   # 400 to 799
+data["Magnesium (mg/day)"] = np.random.randint(250, 400, n)   # 250 to 399
+data["Calcium (Category)"] = np.random.choice(["Deficient", "Sufficient"], n)
+data["Iron (Category)"] = np.random.choice(["Deficient", "Sufficient"], n)
+data["Vitamin D (Category)"] = np.random.choice(["Deficient", "Sufficient"], n)
+data["Magnesium (Category)"] = np.random.choice(["Deficient", "Sufficient"], n)
+
+for name, values in data.items():
+    print(name, list(values[:4]))
 ```
 
-`replay.py` holds the full recipe, with the options in the order each column's draws map to them.
+`replay.py` runs the same recipe and compares it with the published values.
 
 - **Ranges and distributions.** Uniform integers for Age (18-44), Cycle Day (1-28), Calcium (800-1299 mg/day), Iron (10-24), Vitamin D (400-798 IU/day) and Magnesium (250-399); uniform BMI in [18.5, 35); equal-probability choices for every text column.
 - **One program.** The columns follow each other in the stream in sheet order. The screen's BMI block (`numpy_legacy:uniform:w1`, seed 42, stream positions 1261-2260) sits exactly where the two earlier columns (symptoms type, Age) leave the stream.
